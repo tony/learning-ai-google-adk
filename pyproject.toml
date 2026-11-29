@@ -50,6 +50,10 @@ python-version = "3.13"
 [tool.ty.src]
 include = ["google_search_agent", "content_generator", "content_generator_agent", "tests"]
 
+[tool.ty.terminal]
+# The pinned SDK deprecates loop and sequential agents that still compose the example.
+error-on-warning = false
+
 [tool.ty.rules]
 dynamic-function-decorator-return = "error"
 missing-type-argument = "error"

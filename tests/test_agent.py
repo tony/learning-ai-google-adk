@@ -7,6 +7,7 @@ an API key or making any LLM calls.
 from __future__ import annotations
 
 from google.adk.agents import Agent, LoopAgent, SequentialAgent
+from google.adk.agents.llm_agent import ToolUnion
 
 from content_generator_agent.agent import (
     code_generator,
@@ -123,9 +124,11 @@ def test_code_generator_temperature() -> None:
     assert config.temperature == 0.1
 
 
-def _tool_name(tool: object) -> str:
+def _tool_name(tool: ToolUnion) -> str:
     """Extract tool name from FunctionTool or plain function."""
-    return getattr(tool, "name", getattr(tool, "__name__", ""))
+    name = getattr(tool, "name", getattr(tool, "__name__", ""))
+    assert isinstance(name, str)
+    return name
 
 
 def test_code_generator_has_strip_fences_tool() -> None:

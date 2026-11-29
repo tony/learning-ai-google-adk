@@ -46,7 +46,7 @@ $ uv run ruff check . --fix --show-fixes
 Type-check:
 
 ```console
-$ uv run mypy google_search_agent content_generator content_generator_agent
+$ uv run ty check
 ```
 
 Test:
@@ -55,8 +55,8 @@ Test:
 $ uv run pytest
 ```
 
-There is no continuous integration in this repository; `just check` runs
-format, test, lint, and type-check in that order and is the order of record.
+CI checks formatting, lint, local tests and types on Python 3.13 and 3.15.
+`just check` runs the same tools locally.
 
 This repository does not run documentation examples as tests — see
 [Documented examples that run](WRITING.md#documented-examples-that-run).

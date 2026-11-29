@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13", "3.15"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+      CONTENT_GENERATOR_STUDY_BASE: ${{ github.workspace }}/.test-study
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check out the editable Google ADK dependency
+        env:
+          ADK_REF: 73ae69ebab7e3d23faf7378a7caba0e697b65c4f
+        run: |
+          repo="$GITHUB_WORKSPACE/../../../study/ai-agents/google-adk-python"
+          git init -q "$repo"
+          git -C "$repo" fetch -q --depth 1 https://github.com/google/adk-python.git "$ADK_REF"
+          git -C "$repo" checkout -q FETCH_HEAD
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen --all-groups
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync pytest
+      - run: uv run --no-sync ty check --python-version "$UV_PYTHON"

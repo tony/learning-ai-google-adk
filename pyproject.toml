@@ -19,7 +19,7 @@ dev = [
   "pytest",
   "pytest-asyncio",
   "ruff>=0.17.3",
-  "mypy",
+  "ty==0.0.113",
   "fastapi",
   "litestar",
   "strawberry-graphql",
@@ -41,15 +41,20 @@ exclude = [
   "**/CLAUDE.md",
 ]
 
-[tool.mypy]
-strict = true
-python_version = "3.13"
-plugins = ["pydantic.mypy"]
-files = [
-  "google_search_agent",
-  "content_generator",
-  "content_generator_agent",
-]
+[tool.uv.exclude-newer-package]
+ty = false
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.src]
+include = ["google_search_agent", "content_generator", "content_generator_agent", "tests"]
+
+[tool.ty.rules]
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "error"
+unsound-return = "error"
 
 [tool.ruff]
 target-version = "py313"
@@ -59,6 +64,7 @@ target-version = "py313"
 # set, and an explicit `select` would replace it rather than extend it.
 # `extend-select` layers this project's additional linters on top.
 extend-select = [
+  "ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ANN205", "ANN206",
   "E", # pycodestyle
   "F", # pyflakes
   "I", # isort

@@ -22,7 +22,7 @@ class ToolFixture(t.NamedTuple):
     """Parametrize fixture pairing a test ID with a tool function."""
 
     test_id: str
-    func: t.Callable[..., t.Any]
+    func: t.Callable[..., str]
 
 
 TOOL_FIXTURES = [
@@ -57,7 +57,7 @@ _skip_no_dsa = pytest.mark.skipif(
     TOOL_FIXTURES,
     ids=[f.test_id for f in TOOL_FIXTURES],
 )
-def test_tool_has_docstring(test_id: str, func: t.Callable[..., t.Any]) -> None:
+def test_tool_has_docstring(test_id: str, func: t.Callable[..., str]) -> None:
     assert callable(func)
     assert func.__doc__ is not None
     assert len(func.__doc__) > 10
@@ -68,7 +68,7 @@ def test_tool_has_docstring(test_id: str, func: t.Callable[..., t.Any]) -> None:
     TOOL_FIXTURES,
     ids=[f.test_id for f in TOOL_FIXTURES],
 )
-def test_tool_has_return_annotation(test_id: str, func: t.Callable[..., t.Any]) -> None:
+def test_tool_has_return_annotation(test_id: str, func: t.Callable[..., str]) -> None:
     assert callable(func)
     sig = inspect.signature(func)
     assert sig.return_annotation != inspect.Parameter.empty
@@ -79,12 +79,12 @@ def test_tool_has_return_annotation(test_id: str, func: t.Callable[..., t.Any]) 
     TOOL_FIXTURES,
     ids=[f.test_id for f in TOOL_FIXTURES],
 )
-def test_tool_all_params_annotated(test_id: str, func: t.Callable[..., t.Any]) -> None:
+def test_tool_all_params_annotated(test_id: str, func: t.Callable[..., str]) -> None:
     assert callable(func)
     sig = inspect.signature(func)
     for name, param in sig.parameters.items():
         assert param.annotation != inspect.Parameter.empty, (
-            f"Parameter {name!r} in {func.__name__} has no annotation"
+            f"Parameter {name!r} in {test_id} has no annotation"
         )
 
 
@@ -93,7 +93,7 @@ def test_tool_all_params_annotated(test_id: str, func: t.Callable[..., t.Any]) -
     TOOL_FIXTURES,
     ids=[f.test_id for f in TOOL_FIXTURES],
 )
-def test_tool_returns_str(test_id: str, func: t.Callable[..., t.Any]) -> None:
+def test_tool_returns_str(test_id: str, func: t.Callable[..., str]) -> None:
     assert callable(func)
     sig = inspect.signature(func)
     assert sig.return_annotation == "str"
@@ -153,7 +153,7 @@ def test_validate_generated_content_returns_fail(
     monkeypatch.setattr(
         tools_module.validators,
         "validate_file",
-        lambda *a, **kw: fail_result,  # type: ignore[attr-defined]
+        lambda *a, **kw: fail_result,
     )
     result = tools.validate_generated_content("learning-dsa", "src/test.py")
     assert result.startswith("FAIL:")
@@ -241,7 +241,7 @@ def test_validation_pytest_doctest_rejects_invalid_path() -> None:
     ids=[f.test_id for f in TOOL_FIXTURES],
 )
 def test_tool_context_param_named_correctly(
-    test_id: str, func: t.Callable[..., t.Any]
+    test_id: str, func: t.Callable[..., str]
 ) -> None:
     """Any parameter annotated with Context must be named ``tool_context``."""
     sig = inspect.signature(func)
@@ -249,7 +249,7 @@ def test_tool_context_param_named_correctly(
         annotation = str(param.annotation)
         if annotation.endswith("Context"):
             assert name == "tool_context", (
-                f"{func.__name__}: Context param is named {name!r}, "
+                f"{test_id}: Context param is named {name!r}, "
                 "must be 'tool_context' for ADK injection"
             )
 
@@ -259,12 +259,11 @@ def test_tool_context_param_named_correctly(
     TOOL_FIXTURES,
     ids=[f.test_id for f in TOOL_FIXTURES],
 )
-def test_tool_wraps_as_function_tool(
-    test_id: str, func: t.Callable[..., t.Any]
-) -> None:
+def test_tool_wraps_as_function_tool(test_id: str, func: t.Callable[..., str]) -> None:
     """Each tool must wrap with FunctionTool without raising."""
     tool = FunctionTool(func)
-    assert tool.name == func.__name__
+    assert inspect.isfunction(func)
+    assert tool.name == func.__name__ == test_id
 
 
 @pytest.mark.parametrize(
@@ -273,15 +272,17 @@ def test_tool_wraps_as_function_tool(
     ids=[f.test_id for f in TOOL_FIXTURES],
 )
 def test_tool_declaration_excludes_tool_context(
-    test_id: str, func: t.Callable[..., t.Any]
+    test_id: str, func: t.Callable[..., str]
 ) -> None:
     """FunctionDeclaration must not expose tool_context to the LLM."""
     tool = FunctionTool(func)
     decl = tool._get_declaration()
+    assert decl is not None
     if decl.parameters_json_schema:
         props = decl.parameters_json_schema.get("properties", {})
     else:
-        props = decl.parameters.properties if decl.parameters else {}
+        props = (decl.parameters.properties or {}) if decl.parameters else {}
+    assert isinstance(props, dict)
     assert "tool_context" not in props
     # Guard against vacuous pass on empty declaration
     sig = inspect.signature(func)
@@ -292,7 +293,7 @@ def test_tool_declaration_excludes_tool_context(
     ]
     if non_context_params:
         assert len(props) > 0, (
-            f"{func.__name__}: declaration has no parameters but function has "
+            f"{test_id}: declaration has no parameters but function has "
             f"{non_context_params}"
         )
 

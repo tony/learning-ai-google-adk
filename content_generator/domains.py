@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pathlib
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 from .models import (
     PROJECT_CATEGORIES,
@@ -40,8 +40,8 @@ class DomainConfig(BaseModel):
         Relative path to a lesson template within the project.
     source_refs : dict[str, str]
         Mapping of reference names to paths for source material.
-    strict_mypy : bool
-        Whether to run mypy in strict mode for validation.
+    require_annotations : bool
+        Whether the domain requests annotations on generated functions.
     doctest_strategy : str
         How to handle doctests: ``"deterministic"``, ``"ellipsis"``,
         or ``"skip"``.
@@ -53,7 +53,10 @@ class DomainConfig(BaseModel):
     lesson_dir: str = "src"
     template_path: str | None = None
     source_refs: dict[str, str] = Field(default_factory=dict)
-    strict_mypy: bool = True
+    require_annotations: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("require_annotations", "strict_mypy"),
+    )
     doctest_strategy: str = "deterministic"
 
     @property
@@ -122,7 +125,7 @@ _register(
         source_refs={
             "cpython": str(pathlib.Path.home() / "study" / "c" / "cpython"),
         },
-        strict_mypy=True,
+        require_annotations=True,
         doctest_strategy="deterministic",
     ),
 )
@@ -137,7 +140,7 @@ _register(
         source_refs={
             "cpython": str(pathlib.Path.home() / "study" / "c" / "cpython"),
         },
-        strict_mypy=True,
+        require_annotations=True,
         doctest_strategy="ellipsis",
     ),
 )
@@ -148,7 +151,7 @@ _register(
         project=TargetProject.LITESTAR,
         pedagogy=PedagogyStyle.INTEGRATION_FIRST,
         lesson_dir="src",
-        strict_mypy=True,
+        require_annotations=True,
         doctest_strategy="skip",
     ),
 )
@@ -159,7 +162,7 @@ _register(
         project=TargetProject.FASTAPI,
         pedagogy=PedagogyStyle.APPLICATION_FIRST,
         lesson_dir="src",
-        strict_mypy=True,
+        require_annotations=True,
         doctest_strategy="skip",
     ),
 )

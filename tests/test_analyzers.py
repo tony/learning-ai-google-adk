@@ -61,12 +61,14 @@ def test_analyze_project_config_string_addopts(
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text(
         '[project]\nname = "test"\n'
+        "[tool.ty]\n"
         "[tool.pytest.ini_options]\n"
         'addopts = "--doctest-modules -v"\n',
         encoding="utf-8",
     )
     monkeypatch.setattr(analyzers_module, "get_project_path", lambda _: tmp_path)
     config = analyze_project_config(TargetProject.DSA)
+    assert config.ty_configured
     assert config.has_doctest_modules is True
 
 

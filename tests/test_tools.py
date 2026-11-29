@@ -38,7 +38,7 @@ TOOL_FIXTURES = [
     ),
     ToolFixture(test_id="run_ruff_format", func=tools.run_ruff_format),
     ToolFixture(test_id="run_ruff_check", func=tools.run_ruff_check),
-    ToolFixture(test_id="run_mypy_check", func=tools.run_mypy_check),
+    ToolFixture(test_id="run_ty_check", func=tools.run_ty_check),
     ToolFixture(test_id="run_pytest_doctest", func=tools.run_pytest_doctest),
     ToolFixture(test_id="list_available_domains", func=tools.list_available_domains),
     ToolFixture(test_id="get_domain_config", func=tools.get_domain_config),
@@ -147,7 +147,7 @@ def test_validate_generated_content_returns_fail(
         passed=False,
         ruff_format="1 file would be reformatted",
         ruff_lint="",
-        mypy="error: Name 'x' is not defined",
+        ty="error: Name 'x' is not defined",
         pytest="",
     )
     monkeypatch.setattr(
@@ -158,7 +158,7 @@ def test_validate_generated_content_returns_fail(
     result = tools.validate_generated_content("learning-dsa", "src/test.py")
     assert result.startswith("FAIL:")
     assert "RUFF FORMAT" in result
-    assert "MYPY" in result
+    assert "TY" in result
     # Empty sections should not appear
     assert "RUFF LINT" not in result
     assert "PYTEST" not in result
@@ -225,9 +225,9 @@ def test_validation_ruff_check_rejects_invalid_path() -> None:
         tools.run_ruff_check("learning-dsa", "../../etc/passwd")
 
 
-def test_validation_mypy_check_rejects_invalid_path() -> None:
+def test_validation_ty_check_rejects_invalid_path() -> None:
     with pytest.raises(ValueError, match="not within any allowed"):
-        tools.run_mypy_check("learning-dsa", "../../etc/passwd")
+        tools.run_ty_check("learning-dsa", "../../etc/passwd")
 
 
 def test_validation_pytest_doctest_rejects_invalid_path() -> None:

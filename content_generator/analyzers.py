@@ -85,6 +85,7 @@ def analyze_project_config(project: TargetProject) -> ProjectConfig:
         name=project_section.get("name", project.value),
         python_version=python_version,
         has_doctest_modules=has_doctest,
+        ty_configured="ty" in tool_section or (project_path / "ty.toml").is_file(),
         mypy_strict=mypy_section.get("strict", False),
         ruff_target_version=ruff_section.get("target-version", "py310"),
         source_dirs=source_dirs,

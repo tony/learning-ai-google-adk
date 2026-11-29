@@ -58,7 +58,7 @@ Generate the complete Python source file following these rules:
 1. Start with `from __future__ import annotations`
 2. Use NumPy-style docstrings for all functions
 3. Include working doctests that are self-contained and deterministic
-4. Use strict type hints (compatible with mypy --strict)
+4. Use type hints on all generated functions
 5. Follow the exact template structure from the analysis
 6. Include a main() function with demonstration code
 7. End with `if __name__ == "__main__": doctest.testmod(); main()`
@@ -80,7 +80,7 @@ Validate the generated code:
 Run validation in this order:
 1. run_ruff_format - Check formatting
 2. run_ruff_check - Check linting
-3. run_mypy_check - Check types
+3. run_ty_check - Check types
 4. run_pytest_doctest - Check doctests
 
 If ANY check fails:

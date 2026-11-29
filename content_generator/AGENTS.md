@@ -11,7 +11,7 @@ for it. No ADK dependency — every function here is testable without the
 | `project_registry.py` | Maps `TargetProject` to a filesystem path; enforces path-traversal safety |
 | `analyzers.py` | Reads a target project's `pyproject.toml`, `AGENTS.md`, and existing lessons |
 | `templates.py` | Jinja2 scaffolding from `builtin_templates/` |
-| `validators.py` | Subprocess runners for `ruff`, `mypy`, `pytest` against generated code |
+| `validators.py` | Subprocess runners for `ruff`, `ty`, `pytest` against generated code |
 | `tools.py` | `FunctionTool`-compatible wrappers around the above, called by `content_generator_agent` |
 | `utils.py` | Code-fence stripping and text utilities |
 | `domains.py` | Domain registry — see below |

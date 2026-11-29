@@ -9,7 +9,7 @@ from __future__ import annotations
 import enum
 import pathlib
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, Field
 
 
 class TargetProject(enum.StrEnum):
@@ -93,8 +93,10 @@ class ProjectConfig(BaseModel):
         Minimum Python version required.
     has_doctest_modules : bool
         Whether pytest is configured with ``--doctest-modules``.
+    ty_configured : bool
+        Whether the target supplies ty settings.
     mypy_strict : bool
-        Whether mypy strict mode is enabled.
+        Whether the target declares strict mypy settings.
     ruff_target_version : str
         Ruff target Python version string.
     source_dirs : list[str]
@@ -104,6 +106,7 @@ class ProjectConfig(BaseModel):
     name: str
     python_version: str = "3.10"
     has_doctest_modules: bool = False
+    ty_configured: bool = False
     mypy_strict: bool = False
     ruff_target_version: str = "py310"
     source_dirs: list[str] = Field(default_factory=list)
@@ -210,8 +213,8 @@ class ValidationResult(BaseModel):
         Output from ``ruff format --check``.
     ruff_lint : str
         Output from ``ruff check``.
-    mypy : str
-        Output from mypy.
+    ty : str
+        Type-checker output. Reports saved before the migration used ``mypy``.
     pytest : str
         Output from pytest doctest run.
     """
@@ -220,5 +223,5 @@ class ValidationResult(BaseModel):
     errors: list[str] = Field(default_factory=list)
     ruff_format: str = ""
     ruff_lint: str = ""
-    mypy: str = ""
+    ty: str = Field(default="", validation_alias=AliasChoices("ty", "mypy"))
     pytest: str = ""

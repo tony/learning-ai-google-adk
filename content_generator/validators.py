@@ -1,6 +1,6 @@
 """CI validation subprocess runners for generated content.
 
-Runs ruff, mypy, and pytest as subprocesses against target project
+Runs ruff, ty, and pytest as subprocesses against target project
 directories, returning structured validation results.
 """
 
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
+import sys
 
 from .models import ValidationResult
 
@@ -104,12 +105,12 @@ def run_ruff_check(
     )
 
 
-def run_mypy_check(
+def run_ty_check(
     file_path: pathlib.Path,
     *,
     project_dir: pathlib.Path | None = None,
 ) -> tuple[bool, str]:
-    """Run ``mypy`` on a file.
+    """Run the generator's ty checker in the target project environment.
 
     Parameters
     ----------
@@ -125,7 +126,17 @@ def run_mypy_check(
     """
     cwd = project_dir or file_path.parent
     return _run_tool(
-        ["uv", "run", "mypy", str(file_path)],
+        [
+            "uv",
+            "run",
+            sys.executable,
+            "-m",
+            "ty",
+            "check",
+            "--project",
+            str(cwd),
+            str(file_path),
+        ],
         cwd=cwd,
     )
 
@@ -164,7 +175,7 @@ def validate_file(
 ) -> ValidationResult:
     """Run all validation checks on a file.
 
-    Runs ruff format, ruff check, and mypy sequentially. Optionally runs
+    Runs ruff format, ruff check, and ty sequentially. Optionally runs
     pytest --doctest-modules (skipped for APP_BASED projects).
 
     Parameters
@@ -187,7 +198,7 @@ def validate_file(
 
     fmt_ok, fmt_out = run_ruff_format(file_path, project_dir=cwd)
     lint_ok, lint_out = run_ruff_check(file_path, project_dir=cwd)
-    mypy_ok, mypy_out = run_mypy_check(file_path, project_dir=cwd)
+    ty_ok, ty_out = run_ty_check(file_path, project_dir=cwd)
 
     if run_doctest:
         test_ok, test_out = run_pytest_doctest(file_path, project_dir=cwd)
@@ -195,9 +206,9 @@ def validate_file(
         test_ok, test_out = True, ""
 
     return ValidationResult(
-        passed=all([fmt_ok, lint_ok, mypy_ok, test_ok]),
+        passed=all([fmt_ok, lint_ok, ty_ok, test_ok]),
         ruff_format=fmt_out,
         ruff_lint=lint_out,
-        mypy=mypy_out,
+        ty=ty_out,
         pytest=test_out,
     )

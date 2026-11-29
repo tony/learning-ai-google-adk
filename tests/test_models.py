@@ -131,7 +131,7 @@ def test_validation_result_defaults() -> None:
     assert result.passed is False
     assert result.ruff_format == ""
     assert result.ruff_lint == ""
-    assert result.mypy == ""
+    assert result.ty == ""
     assert result.pytest == ""
 
 
@@ -140,7 +140,7 @@ def test_validation_result_passing() -> None:
         passed=True,
         ruff_format="All checks passed!",
         ruff_lint="All checks passed!",
-        mypy="Success: no issues found",
+        ty="All checks passed!",
         pytest="1 passed",
     )
     assert result.passed is True
@@ -196,6 +196,6 @@ def test_validation_result_errors_default() -> None:
 def test_validation_result_errors_populated() -> None:
     result = ValidationResult(
         passed=False,
-        errors=["ruff format failed", "mypy error"],
+        errors=["ruff format failed", "ty error"],
     )
     assert len(result.errors) == 2

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pathlib
 import subprocess
+import sys
 
 import pytest
 
@@ -12,10 +13,10 @@ from content_generator.models import TargetProject
 from content_generator.project_registry import get_project_path
 from content_generator.validators import (
     _run_tool,
-    run_mypy_check,
     run_pytest_doctest,
     run_ruff_check,
     run_ruff_format,
+    run_ty_check,
     validate_file,
 )
 
@@ -90,19 +91,41 @@ def test_run_ruff_check_success(monkeypatch: pytest.MonkeyPatch) -> None:
     assert ok is True
 
 
-def test_run_mypy_check_success(monkeypatch: pytest.MonkeyPatch) -> None:
-    mock_result = subprocess.CompletedProcess(
-        args=[],
-        returncode=0,
-        stdout="Success: no issues found\n",
-        stderr="",
+def test_run_type_checker_reports_bad_assignment(
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A generated lesson is checked using its target project configuration."""
+    monkeypatch.setenv("UV_PROJECT_ENVIRONMENT", str(tmp_path / ".venv"))
+    monkeypatch.setenv("UV_PYTHON", sys.executable)
+    monkeypatch.setenv("UV_OFFLINE", "1")
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "generated-lesson"\nversion = "0.1.0"\n'
+        'requires-python = ">=3.13"\n',
+        encoding="utf-8",
     )
-    monkeypatch.setattr(
-        validators_module.subprocess, "run", lambda *a, **kw: mock_result
-    )
-    ok, output = run_mypy_check(pathlib.Path("/fake/test.py"))
-    assert ok is True
-    assert "Success" in output
+    purelib = subprocess.check_output(
+        [
+            "uv",
+            "run",
+            "python",
+            "-c",
+            "import sysconfig; print(sysconfig.get_path('purelib'))",
+        ],
+        cwd=tmp_path,
+        text=True,
+    ).strip()
+    dependency = pathlib.Path(purelib) / "lesson_dependency"
+    dependency.mkdir()
+    (dependency / "py.typed").touch()
+    (dependency / "__init__.py").write_text('def value() -> str: return "lesson"\n')
+    lesson = tmp_path / "lesson.py"
+    lesson.write_text("from lesson_dependency import value\nresult: int = value()\n")
+    ok, output = run_ty_check(lesson, project_dir=tmp_path)
+    assert not ok
+    assert "invalid-assignment" in output
+    lesson.write_text("from lesson_dependency import value\nresult: str = value()\n")
+    assert run_ty_check(lesson, project_dir=tmp_path)[0]
 
 
 def test_run_pytest_doctest_success(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -173,7 +196,7 @@ def test_validate_file_skip_doctest(monkeypatch: pytest.MonkeyPatch) -> None:
     result = validate_file(fake_file, project_dir=project_path, run_doctest=False)
     assert result.passed is True
     assert result.pytest == ""
-    # Should have 3 calls (ruff format, ruff check, mypy) not 4
+    # Should have 3 calls (ruff format, ruff check, ty) not 4
     assert call_count == 3
 
 
@@ -186,7 +209,7 @@ def test_validate_file_partial_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     def mock_run(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
         nonlocal call_count
         call_count += 1
-        # Fail on the third call (mypy)
+        # Fail on the third call (ty)
         if call_count == 3:
             return subprocess.CompletedProcess(
                 args=[],
@@ -204,4 +227,4 @@ def test_validate_file_partial_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(validators_module.subprocess, "run", mock_run)
     result = validate_file(fake_file, project_dir=project_path)
     assert result.passed is False
-    assert "error" in result.mypy
+    assert "error" in result.ty

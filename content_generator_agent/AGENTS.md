@@ -8,7 +8,7 @@ except the last:
 2. **`content_planner`** — turns the analysis into a lesson plan.
 3. **`code_generator`** — writes the lesson file from the plan.
 4. **`validation_loop`** (`LoopAgent`, `max_iterations=3`) — wraps a single
-   **`validator`** sub-agent, which runs ruff/mypy/pytest against the
+   **`validator`** sub-agent, which runs Ruff/ty/pytest against the
    generated file, repairs it, and calls `exit_loop` on success.
 
 State flows forward only, through `output_key` on one stage matching a

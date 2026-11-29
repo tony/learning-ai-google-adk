@@ -37,6 +37,7 @@ def analyze_target_project(project_name: str) -> str:
         f"Project: {config.name}\n"
         f"Python: {config.python_version}\n"
         f"Doctest modules: {config.has_doctest_modules}\n"
+        f"Target ty settings: {config.ty_configured}\n"
         f"Mypy strict: {config.mypy_strict}\n"
         f"Ruff target: {config.ruff_target_version}\n"
         f"Source dirs: {', '.join(config.source_dirs)}"
@@ -179,7 +180,7 @@ def validate_generated_content(
     project_name: str,
     relative_path: str,
 ) -> str:
-    """Run full validation (ruff, mypy, pytest) on a generated file.
+    """Run full validation (ruff, ty, pytest) on a generated file.
 
     Parameters
     ----------
@@ -212,7 +213,7 @@ def validate_generated_content(
     sections = [
         ("RUFF FORMAT", result.ruff_format),
         ("RUFF LINT", result.ruff_lint),
-        ("MYPY", result.mypy),
+        ("TY", result.ty),
         ("PYTEST", result.pytest),
     ]
     errors = [f"{label}:\n{output}" for label, output in sections if output]
@@ -253,7 +254,7 @@ def get_domain_config(domain_name: str) -> str:
         f"Project: {config.project.value}\n"
         f"Pedagogy: {config.pedagogy.value}\n"
         f"Lesson dir: {config.lesson_dir}\n"
-        f"Strict mypy: {config.strict_mypy}\n"
+        f"Require annotated functions: {config.require_annotations}\n"
         f"Doctest strategy: {config.doctest_strategy}"
     )
 
@@ -330,8 +331,8 @@ def run_ruff_check(project_name: str, relative_path: str) -> str:
     return f"PASS: {output}" if ok else f"FAIL: {output}"
 
 
-def run_mypy_check(project_name: str, relative_path: str) -> str:
-    """Run mypy on a generated file.
+def run_ty_check(project_name: str, relative_path: str) -> str:
+    """Run ty on a generated file.
 
     Parameters
     ----------
@@ -351,7 +352,7 @@ def run_mypy_check(project_name: str, relative_path: str) -> str:
     file_path = project_path / relative_path
     validate_path(file_path)
 
-    ok, output = validators.run_mypy_check(file_path, project_dir=project_path)
+    ok, output = validators.run_ty_check(file_path, project_dir=project_path)
     return f"PASS: {output}" if ok else f"FAIL: {output}"
 
 

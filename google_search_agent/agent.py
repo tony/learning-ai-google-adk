@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from google.adk.agents import Agent
-from google.adk.tools import google_search  # type: ignore[attr-defined]
+from google.adk.tools.google_search_tool import google_search
 
 root_agent = Agent(
     name="google_search_agent",

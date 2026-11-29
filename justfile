@@ -65,20 +65,20 @@ watch-ruff:
         just _entr-warn
     fi
 
-# Run mypy type checker
+# Run the project type checker
 [group: 'lint']
-mypy:
-    uv run mypy google_search_agent content_generator content_generator_agent
+typecheck:
+    uv run ty check
 
-# Watch files and run mypy on change
+# Watch files and run the type checker on change
 [group: 'lint']
-watch-mypy:
+watch-typecheck:
     #!/usr/bin/env bash
     set -euo pipefail
     if command -v entr > /dev/null; then
-        {{ py_files }} | entr -c just mypy
+        {{ py_files }} | entr -c just typecheck
     else
-        just mypy
+        just typecheck
         just _entr-warn
     fi
 
@@ -88,7 +88,7 @@ check:
     just ruff-format
     just test
     just ruff
-    just mypy
+    just typecheck
 
 # Sync dependencies
 [group: 'dev']

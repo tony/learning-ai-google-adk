@@ -16,10 +16,10 @@ from content_generator.tools import (
     read_progression_plan,
     read_source_reference,
     read_template,
-    run_mypy_check,
     run_pytest_doctest,
     run_ruff_check,
     run_ruff_format,
+    run_ty_check,
     validate_generated_content,
     write_generated_file,
 )
@@ -80,7 +80,7 @@ validator = Agent(
     tools=[
         run_ruff_format,
         run_ruff_check,
-        run_mypy_check,
+        run_ty_check,
         run_pytest_doctest,
         write_generated_file,
         validate_generated_content,

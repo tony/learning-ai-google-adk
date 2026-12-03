@@ -58,6 +58,10 @@ $ uv run pytest
 CI checks formatting, lint, local tests and types on Python 3.13 and 3.15.
 `just check` runs the same tools locally.
 
+All four gates must pass before a change counts as complete. A failing
+test blocks completion, not review only — do not describe a change as
+done, or as working as expected, while any gate is red.
+
 This repository does not run documentation examples as tests — see
 [Documented examples that run](WRITING.md#documented-examples-that-run).
 
